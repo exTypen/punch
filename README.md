@@ -101,9 +101,9 @@ Punch makes the payment and the punch the same transaction, and makes the wallet
 
 **The iOS app** (simulator captures of the real app talking to the live Fuji deployment):
 
-| 1. Face ID wallet | 2. Shop shows its QR | 3. Customer confirms | 4. Paid and punched |
+| 1. Face ID wallet | 2. Shop types the amount, shows the QR | 3. Customer confirms | 4. Paid and punched |
 |---|---|---|---|
-| <img src="docs/assets/app-01-onboarding.png" width="200"> | <img src="docs/assets/app-06-shop-qr-fixed-amount.png" width="200"> | <img src="docs/assets/app-07-pay-confirm.png" width="200"> | <img src="docs/assets/app-08-pay-success.png" width="200"> |
+| <img src="docs/assets/app-01-onboarding.png" width="200"> | <img src="docs/assets/app-06-shop-qr.png" width="200"> | <img src="docs/assets/app-07-pay-confirm.png" width="200"> | <img src="docs/assets/app-08-pay-success.png" width="200"> |
 
 | 5. Full card | 6. Redeemed | Shop dashboard | Map of shops |
 |---|---|---|---|
