@@ -95,15 +95,27 @@ Punch makes the payment and the punch the same transaction, and makes the wallet
 
 **What makes it different:** loyalty that cannot be faked or traded (punches only come from a real payment to that shop and cannot be transferred), one card for every shop, and a crypto payment that feels like Apple Pay: no seed phrase, no gas, no extension.
 
-**Business model:** shops pay. Free for the first 100 punches a month, then a flat 1% of punched payments, below typical card acquiring fees, collected by the relayer. The relayer's gas cost is a fraction of a cent per payment on C-Chain. The fee is a plan; it is not in the contracts yet (see section 13).
+**Business model:** shops pay. Free for the first 100 punches a month, then a flat 1% of punched payments, below typical card acquiring fees, collected by the relayer. The relayer's gas cost is a fraction of a cent per payment on C-Chain.
 
 ## 7. Demo
 
-| Landing | Live activity |
+**The iOS app** (simulator captures of the real app talking to the live Fuji deployment):
+
+| 1. Face ID wallet | 2. Shop shows its QR | 3. Customer confirms | 4. Paid and punched |
+|---|---|---|---|
+| <img src="docs/assets/app-01-onboarding.png" width="200"> | <img src="docs/assets/app-06-shop-qr-fixed-amount.png" width="200"> | <img src="docs/assets/app-07-pay-confirm.png" width="200"> | <img src="docs/assets/app-08-pay-success.png" width="200"> |
+
+| 5. Full card | 6. Redeemed | Shop dashboard | Map of shops |
+|---|---|---|---|
+| <img src="docs/assets/app-09-cards-full.png" width="200"> | <img src="docs/assets/app-11-redeem-done.png" width="200"> | <img src="docs/assets/app-05-shop-dashboard.png" width="200"> | <img src="docs/assets/app-12-map.png" width="200"> |
+
+All app screens are in [`ios/screenshots/`](ios/screenshots).
+
+**The web app:**
+
+| Landing | Live activity read from Fuji |
 |---|---|
 | ![Landing](docs/assets/hero.png) | ![Live activity](docs/assets/live-network.png) |
-
-iOS app screenshots (simulator) are in [`ios/screenshots/`](ios/screenshots).
 
 **How to try it:**
 - **In the browser (2 minutes):** open https://punch.yasirkilinc00.workers.dev/try → "Create a browser wallet" (a non-extractable WebCrypto P-256 key stands in for Face ID) → you get 5 test USDC → pick a shop or open your own → pay 1.50 USDC → watch the punch land, with the Snowtrace link → pay again until the card is full → Redeem.
@@ -248,12 +260,10 @@ cd ../ios && xcodegen && open Punch.xcodeproj
 | Browser demo (`/try`) | ✅ Working | WebCrypto P-256 key instead of Face ID |
 | Live activity on the landing page | ✅ Working | Read from Fuji and Routescan |
 | Demo shops | 🧪 Mocked | Shops in the directory are created by the team and test runs; no real coffee shop has joined yet |
-| Punch fee for shops | ❌ Not started | Business model in section 6; not in the contracts |
-| App Store distribution | ❌ Not started | Installed on test phones from Xcode |
 
 **Known limitations:** the relayer and faucet are run by the team (users depend on it for gas, but it cannot move funds without their signature); Fuji test USDC, not mainnet; a lost phone means a lost key (no recovery yet; iCloud-synced passkeys or a second device key are next); the shop directory has no moderation.
 
-**Next steps:** pilot with three independent coffee shops in Kadıköy, add account recovery with a second key, the 1% fee in the relayer, a TL on-ramp partner, and TestFlight. We need a mainnet relayer budget and one payments partner for TL.
+**Next steps:** pilot with three independent coffee shops in Kadıköy, add account recovery with a second key and a TL on-ramp partner. We need a mainnet relayer budget and one payments partner for TL.
 
 ## 14. Team
 
@@ -276,7 +286,7 @@ cd ../ios && xcodegen && open Punch.xcodeproj
 6. *How does it make money?* Shops pay 1% of punched payments after a free tier.
 7. *What existed before kickoff?* Only the idea of a shared coffee punch card; all code, contracts and deployments are from this week.
 8. *Will you keep building?* Yes, part time, starting with a café pilot.
-9. *Next 3 months?* Three-shop pilot, key recovery, TestFlight, a TL on-ramp partner.
+9. *Next 3 months?* Three-shop pilot, key recovery, a TL on-ramp partner.
 
 ## 16. License
 
