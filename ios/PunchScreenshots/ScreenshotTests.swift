@@ -111,6 +111,18 @@ final class ScreenshotTests: XCTestCase {
     /// Profile history and the shop's redemption queue. Reuses the wallet left by testLiveFlow.
     func testHistoryScreens() { historyScreens() }
 
+    /// Map tab only. Set the simulator location first (`xcrun simctl location <udid> set 40.9903,29.0290`).
+    func testMapScreen() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        if let api = env["API_URL"] { app.launchArguments += ["-apiBaseURL", api] }
+        app.launch()
+        if !app.tabBars.firstMatch.waitForExistence(timeout: 5) { app.navigationBars.buttons["Customer mode"].tap() }
+        app.tabBars.buttons["Map"].tap()
+        sleep(6)
+        shot("12-map")
+    }
+
     private func historyScreens() {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]

@@ -99,13 +99,25 @@ struct ShopMapView: View {
     @Environment(AppModel.self) private var model
     @State private var selected: Shop?
     @State private var location = CLLocationManager()
-    @State private var position: MapCameraPosition = .automatic
+    // Start on the user's neighbourhood (city scale), falling back to the demo neighbourhood (Kadikoy),
+    // instead of fitting every shop, which zooms out to the whole world.
+    @State private var position: MapCameraPosition = .userLocation(
+        fallback: .region(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 40.9900, longitude: 29.0285),
+                                             latitudinalMeters: 2_500, longitudinalMeters: 2_500)))
+
+    /// Shops with a real location; (0, 0) means the profile has no location.
+    private var mappedShops: [Shop] {
+        model.shops.filter { shop in
+            guard let lat = shop.latitude, let lng = shop.longitude else { return false }
+            return abs(lat) > 0.0001 || abs(lng) > 0.0001
+        }
+    }
 
     var body: some View {
         NavigationStack {
             Map(position: $position) {
                 UserAnnotation()
-                ForEach(model.shops.filter { $0.latitude != nil && $0.longitude != nil }) { shop in
+                ForEach(mappedShops) { shop in
                     Annotation(shop.name, coordinate: CLLocationCoordinate2D(latitude: shop.latitude!, longitude: shop.longitude!)) {
                         Button { selected = shop } label: {
                             Image(systemName: "cup.and.saucer.fill")

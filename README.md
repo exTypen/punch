@@ -2,7 +2,7 @@
 
 **One loyalty punch card for every coffee shop: pay a shop in USDC by scanning its QR code, and the same Avalanche transaction pays the shop and punches your card. The wallet is your Face ID.**
 
-![Punch landing page](docs/assets/hero.png)
+<p align="center"><img src="docs/assets/app-06-shop-qr.png" width="230"> <img src="docs/assets/app-07-pay-confirm.png" width="230"> <img src="docs/assets/app-08-pay-success.png" width="230"></p>
 
 ---
 
@@ -112,14 +112,8 @@ Punch makes the payment and the punch the same transaction, and makes the wallet
 
 All app screens are in [`ios/screenshots/`](ios/screenshots).
 
-**The web app:**
-
-| Landing | Live activity read from Fuji |
-|---|---|
-| ![Landing](docs/assets/hero.png) | ![Live activity](docs/assets/live-network.png) |
-
 **How to try it:**
-- **In the browser (2 minutes):** open https://punch.yasirkilinc00.workers.dev/try → "Create a browser wallet" (a non-extractable WebCrypto P-256 key stands in for Face ID) → you get 5 test USDC → pick a shop or open your own → pay 1.50 USDC → watch the punch land, with the Snowtrace link → pay again until the card is full → Redeem.
+- **In the browser (2 minutes):** open https://punch.yasirkilinc00.workers.dev/try → "Create a browser wallet" (a non-extractable WebCrypto P-256 key stands in for Face ID) → you get 5 test USDC → open your own shop → type an amount at the counter, a QR appears → "Scan this QR as the customer" → Pay → the punch lands, with the Snowtrace link → repeat until the card is full → Redeem.
 - **On the live landing page:** the "Live network" section reads every payment and redemption straight from Fuji with explorer links.
 - **On an iPhone:** build `ios/` with Xcode (section 11). No wallet or faucet needed: the app creates the key and asks the faucet for 5 test USDC.
 
