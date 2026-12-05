@@ -2,17 +2,28 @@
   "$schema": "https://avax-defi-hackathon.vercel.app/template/hackathon.schema.json",
   "event": "defi-hackathon-2026-12",
   "project": {
-    "name": "TODO",
-    "oneLiner": "TODO: one sentence, what it does and for whom",
-    "tracks": ["TODO: trading | lending | payments | infra | rwa | tokenization"]
+    "name": "Punch",
+    "oneLiner": "One loyalty punch card for every coffee shop: scan the shop's QR, pay in USDC with Face ID, and the same Avalanche transaction pays the shop and punches your card.",
+    "tracks": [
+      "payments"
+    ]
   },
   "team": [
-    { "name": "TODO", "github": "TODO", "role": "TODO" }
+    {
+      "name": "Yasir Kılınç",
+      "github": "exTypen",
+      "role": "Developer"
+    },
+    {
+      "name": "Berat Karaca",
+      "github": "mberatkaraca",
+      "role": "Product"
+    }
   ],
   "links": {
-    "repository": "TODO: https://github.com/you/your-fork",
-    "demoVideo": "TODO: public link, 2.5 minutes at most",
-    "liveDemo": "TODO: deployed frontend URL (Vercel or similar)",
+    "repository": "https://github.com/exTypen/punch",
+    "demoVideo": "DEMO_VIDEO_URL",
+    "liveDemo": "https://punch.yasirkilinc00.workers.dev",
     "pitchDeck": ""
   },
   "network": "fuji",
@@ -20,17 +31,53 @@
   "l1": null,
   "deployments": [
     {
-      "name": "TODO: contract name",
-      "role": "TODO: what it does in the product",
+      "name": "StampBook",
+      "role": "Shop registry; USDC pay that mints a soulbound ERC-1155 punch in the same transaction; redeem burns a full card",
       "chainId": 43113,
-      "address": "0x0000000000000000000000000000000000000000",
-      "deployTx": "",
-      "verified": false
+      "address": "0xF8250a94a7D585aF770314C6d88eaB772c017e22",
+      "deployTx": "0xd0235d083849be30dac86f1caea039239c572a6a3d5276114b1513c7bf99d2b2",
+      "verified": true
+    },
+    {
+      "name": "PasskeyAccountFactory",
+      "role": "Deploys one P-256 smart account per Secure Enclave key (CREATE2); accounts verify signatures with the ACP-204 secp256r1 precompile",
+      "chainId": 43113,
+      "address": "0x61b8a2fF4c720F69B839b8bF6d22E0Cd0abba71c",
+      "deployTx": "0x33efb3ca55efd67a79c950e4dee671bcdaf8fe526d1386c3804e1bfbcaba4317",
+      "verified": true
     }
   ],
   "demoTransactions": [
-    { "what": "TODO: the user action this transaction shows", "chainId": 43113, "txHash": "" }
+    {
+      "what": "A shop owner's passkey account is created and registers a shop (2 punches for a free item, 1 USDC minimum)",
+      "chainId": 43113,
+      "txHash": "0xc09573b907774f6422836363921cc0e64b20210a8c4dd18a5a434a303fcc8936"
+    },
+    {
+      "what": "A new customer receives 5 test USDC from the faucet",
+      "chainId": 43113,
+      "txHash": "0xd56f94badac7a1f85978cf00137c2ac1f1850e86e36ba8b5b55dbb2588fae792"
+    },
+    {
+      "what": "The customer's account is created and pays the shop 1.50 USDC; the same transaction mints punch 1",
+      "chainId": 43113,
+      "txHash": "0x2f26ff5e2c8c9646f66bbdac2378274166c077f0b760e12dc68518a0db7a46d0"
+    },
+    {
+      "what": "The customer pays 1.50 USDC again; punch 2 fills the card",
+      "chainId": 43113,
+      "txHash": "0xe09f674e3da7758eeb610eda3ad323241400db4d3cfeb2ed027f201df7f3b691"
+    },
+    {
+      "what": "The customer redeems the full card; both punches are burned",
+      "chainId": 43113,
+      "txHash": "0xbd761621c7961119b5da7df9a688aa9f5db918634f88cbe7a36c7718430f924a"
+    }
   ],
-  "mocked": [],
-  "aiTools": "TODO: which AI tools you used and what for, or None"
+  "mocked": [
+    "Shops in the directory are created by the team and test runs; no real coffee shop has joined yet",
+    "Payments use Circle test USDC on Fuji, not mainnet USDC",
+    "The browser demo uses a WebCrypto P-256 key in place of the iPhone's Secure Enclave and Face ID"
+  ],
+  "aiTools": "Claude Code (Anthropic) with the Avalanche MCP server: specification, Solidity contracts and Foundry tests (including fork tests against the live ACP-204 precompile), the Cloudflare Worker relayer, the SwiftUI app, the landing page and browser demo, the live end-to-end script and the README. A human reviewed every step and approved every deployment."
 }
