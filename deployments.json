@@ -1,0 +1,6 @@
+{
+  "chainId": 43113,
+  "usdc": "0x5425890298aed601595a70AB815c96711a31Bc65",
+  "stampBook": { "address": "0xF8250a94a7D585aF770314C6d88eaB772c017e22", "deployTx": "0xd0235d083849be30dac86f1caea039239c572a6a3d5276114b1513c7bf99d2b2", "block": 62123202 },
+  "passkeyAccountFactory": { "address": "0x61b8a2fF4c720F69B839b8bF6d22E0Cd0abba71c", "deployTx": "0x33efb3ca55efd67a79c950e4dee671bcdaf8fe526d1386c3804e1bfbcaba4317", "block": 62123205 }
+}
