@@ -72,6 +72,11 @@
       "what": "The customer redeems the full card; both punches are burned",
       "chainId": 43113,
       "txHash": "0xbd761621c7961119b5da7df9a688aa9f5db918634f88cbe7a36c7718430f924a"
+    },
+    {
+      "what": "On a real iPhone: the customer scans the shop's counter QR (2.00 USDC set by the shop), confirms with Face ID (Secure Enclave key), pays shop #12 and receives a punch in the same transaction",
+      "chainId": 43113,
+      "txHash": "0x074199475d741e205e46766b8f25fe62e11c6b08b668afc7c4ac8c10a243af46"
     }
   ],
   "mocked": [

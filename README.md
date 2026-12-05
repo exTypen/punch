@@ -65,6 +65,7 @@ All sent by the relayer for P-256 signed accounts; each one carries the account 
 | The customer's account is created and pays the shop 1.50 USDC; the same transaction mints punch 1 | Avalanche Fuji | https://testnet.snowtrace.io/tx/0x2f26ff5e2c8c9646f66bbdac2378274166c077f0b760e12dc68518a0db7a46d0 |
 | The customer pays 1.50 USDC again; punch 2, the card is full | Avalanche Fuji | https://testnet.snowtrace.io/tx/0xe09f674e3da7758eeb610eda3ad323241400db4d3cfeb2ed027f201df7f3b691 |
 | The customer redeems the full card; both punches are burned and the shop sees redemption #1 | Avalanche Fuji | https://testnet.snowtrace.io/tx/0xbd761621c7961119b5da7df9a688aa9f5db918634f88cbe7a36c7718430f924a |
+| On a real iPhone: the customer scans the shop's counter QR (2.00 USDC set by the shop), confirms with Face ID (Secure Enclave key), pays shop #12 and receives a punch in the same transaction | Avalanche Fuji | https://testnet.snowtrace.io/tx/0x074199475d741e205e46766b8f25fe62e11c6b08b668afc7c4ac8c10a243af46 |
 
 ### 3.3 Own Avalanche L1
 
