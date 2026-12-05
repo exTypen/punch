@@ -156,7 +156,7 @@ struct ShopDetailView: View {
     @Environment(AppModel.self) private var model
     var shop: Shop
     @State private var redeeming = false
-    @AppStorage("tab") private var tab: Tab = .cards
+    @AppStorage("tab") private var tab: AppTab = .cards
 
     var body: some View {
         let stamps = model.stamps(at: shop.id.value)

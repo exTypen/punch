@@ -63,25 +63,30 @@ struct ShopLogo: View {
     }
 }
 
-/// N of M stamp slots.
+/// N of M stamp slots, laid out in balanced rows (8 → 4 + 4, 6 → 3 + 3, 10 → 5 + 5).
 struct StampGrid: View {
     var filled: Int
     var total: Int
-    var slot: CGFloat = 34
+    var slot: CGFloat = 44
     var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.fixed(slot), spacing: 10), count: min(max(total, 1), 5)), alignment: .leading, spacing: 10) {
-            ForEach(0..<max(total, 1), id: \.self) { i in
+        let count = max(total, 1)
+        let rows = (count + 4) / 5
+        let perRow = (count + rows - 1) / rows
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 24, maximum: slot), spacing: 12), count: perRow), spacing: 12) {
+            ForEach(0..<count, id: \.self) { i in
                 let on = i < filled
                 Circle()
                     .fill(on ? Color.punchAccent : Color.punchCrema)
                     .overlay {
                         Image(systemName: "cup.and.saucer.fill")
-                            .font(.system(size: slot * 0.42))
+                            .font(.system(size: slot * 0.4))
                             .foregroundStyle(on ? Color.white : Color.punchMuted.opacity(0.5))
                     }
-                    .frame(width: slot, height: slot)
+                    .aspectRatio(1, contentMode: .fit)
             }
         }
+        .frame(maxWidth: CGFloat(perRow) * slot + CGFloat(perRow - 1) * 12)
+        .frame(maxWidth: .infinity)
         .accessibilityElement()
         .accessibilityLabel("\(filled) of \(total) punches")
     }

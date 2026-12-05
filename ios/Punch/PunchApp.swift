@@ -14,11 +14,11 @@ struct PunchApp: App {
     }
 }
 
-enum Tab: String { case cards, map, scan, profile }
+enum AppTab: String { case cards, map, scan, profile }
 
 struct RootView: View {
     @Environment(AppModel.self) private var model
-    @AppStorage("tab") private var tab: Tab = .cards
+    @AppStorage("tab") private var tab: AppTab = .cards
     @AppStorage("shopMode") private var shopMode = false
     @AppStorage("onboarded") private var onboarded = false
 
@@ -30,11 +30,21 @@ struct RootView: View {
             } else if shopMode {
                 ShopModeView()
             } else {
-                TabView(selection: $tab) {
-                    CardsView().tabItem { Label("Cards", systemImage: "square.stack.fill") }.tag(Tab.cards)
-                    ShopMapView().tabItem { Label("Map", systemImage: "map.fill") }.tag(Tab.map)
-                    ScanView().tabItem { Label("Scan", systemImage: "qrcode.viewfinder") }.tag(Tab.scan)
-                    ProfileView().tabItem { Label("Profile", systemImage: "person.crop.circle.fill") }.tag(Tab.profile)
+                if #available(iOS 18.0, *) {
+                    // iOS 26 shows the .search role as its own button at the trailing edge of the tab bar.
+                    TabView(selection: $tab) {
+                        Tab("Cards", systemImage: "square.stack.fill", value: AppTab.cards) { CardsView() }
+                        Tab("Map", systemImage: "map.fill", value: AppTab.map) { ShopMapView() }
+                        Tab("Profile", systemImage: "person.crop.circle.fill", value: AppTab.profile) { ProfileView() }
+                        Tab("Scan", systemImage: "qrcode.viewfinder", value: AppTab.scan, role: .search) { ScanView() }
+                    }
+                } else {
+                    TabView(selection: $tab) {
+                        CardsView().tabItem { Label("Cards", systemImage: "square.stack.fill") }.tag(AppTab.cards)
+                        ShopMapView().tabItem { Label("Map", systemImage: "map.fill") }.tag(AppTab.map)
+                        ScanView().tabItem { Label("Scan", systemImage: "qrcode.viewfinder") }.tag(AppTab.scan)
+                        ProfileView().tabItem { Label("Profile", systemImage: "person.crop.circle.fill") }.tag(AppTab.profile)
+                    }
                 }
             }
         }
