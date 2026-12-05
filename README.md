@@ -260,7 +260,7 @@ cd ../ios && xcodegen && open Punch.xcodeproj
 | Name | Role in this project | GitHub | Contact (X / LinkedIn) |
 |---|---|---|---|
 | Yasir Kılınç | Developer | [exTypen](https://github.com/exTypen) | [X](https://x.com/exTypenn) · [LinkedIn](https://www.linkedin.com/in/yasir-k%C4%B1l%C4%B1n%C3%A7-94316115b/) |
-| Berat Karaca | Product | [mberatkaraca](https://github.com/mberatkaraca) | [X](https://x.com/caesar0sum) · [LinkedIn](https://www.linkedin.com/in/mustafaberatkaraca/) |
+| Berat Karaca | Product | N/A (no GitHub account) | [X](https://x.com/caesar0sum) · [LinkedIn](https://www.linkedin.com/in/mustafaberatkaraca/) |
 
 **After the hackathon:** yes, we plan to keep building and to run a pilot with coffee shops in Istanbul, part time at first.
 
