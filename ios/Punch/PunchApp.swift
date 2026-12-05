@@ -1,0 +1,117 @@
+import SwiftUI
+
+@main
+struct PunchApp: App {
+    @State private var model = AppModel()
+
+    var body: some Scene {
+        WindowGroup {
+            RootView()
+                .environment(model)
+                .tint(.punchAccent)
+                .onOpenURL { url in Task { await model.openPayment(url) } }
+        }
+    }
+}
+
+enum Tab: String { case cards, map, scan, profile }
+
+struct RootView: View {
+    @Environment(AppModel.self) private var model
+    @AppStorage("tab") private var tab: Tab = .cards
+    @AppStorage("shopMode") private var shopMode = false
+    @AppStorage("onboarded") private var onboarded = false
+
+    var body: some View {
+        @Bindable var model = model
+        Group {
+            if !model.hasWallet || !onboarded {
+                OnboardingView()
+            } else if shopMode {
+                ShopModeView()
+            } else {
+                TabView(selection: $tab) {
+                    CardsView().tabItem { Label("Cards", systemImage: "square.stack.fill") }.tag(Tab.cards)
+                    ShopMapView().tabItem { Label("Map", systemImage: "map.fill") }.tag(Tab.map)
+                    ScanView().tabItem { Label("Scan", systemImage: "qrcode.viewfinder") }.tag(Tab.scan)
+                    ProfileView().tabItem { Label("Profile", systemImage: "person.crop.circle.fill") }.tag(Tab.profile)
+                }
+            }
+        }
+        .sheet(item: $model.pendingPayment) { PaySheet(request: $0) }
+        .task(id: model.address) { if model.hasWallet { await model.refresh() } }
+    }
+}
+
+struct OnboardingView: View {
+    @Environment(AppModel.self) private var model
+    @State private var busy = false
+    @State private var error: String?
+    @State private var faucet: String?
+    @AppStorage("onboarded") private var onboarded = false
+
+    var body: some View {
+        VStack(spacing: 28) {
+            Spacer()
+            ZStack {
+                Circle().fill(Color.punchCrema).frame(width: 140, height: 140)
+                Image(systemName: "cup.and.saucer.fill").font(.system(size: 60)).foregroundStyle(Color.punchAccent)
+            }
+            VStack(spacing: 10) {
+                Text("Punch").font(.system(.largeTitle, design: .rounded, weight: .bold)).foregroundStyle(Color.punchInk)
+                Text("One punch card for every coffee shop.\nPay with USDC, collect punches on chain, get free coffee.")
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(Color.punchMuted)
+            }
+            Spacer()
+            VStack(alignment: .leading, spacing: 12) {
+                Label("Your key stays in this iPhone's Secure Enclave", systemImage: "lock.shield.fill")
+                Label("No seed phrase, no gas: Face ID confirms each payment", systemImage: "faceid")
+                Label("A little test USDC is sent to start", systemImage: "dollarsign.circle.fill")
+            }
+            .font(.subheadline)
+            .foregroundStyle(Color.punchInk)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .punchCard()
+
+            if let error { Text(error).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center) }
+
+            if model.hasWallet, let address = model.address {
+                VStack(spacing: 6) {
+                    Label("Wallet ready", systemImage: "checkmark.seal.fill").font(.headline).foregroundStyle(Color.punchSuccess)
+                    Text(address).font(.caption.monospaced()).foregroundStyle(Color.punchInk).textSelection(.enabled)
+                    if let faucet { Text(faucet).font(.footnote).foregroundStyle(Color.punchMuted) }
+                }
+                .multilineTextAlignment(.center)
+                Button("Start collecting punches") { onboarded = true }.buttonStyle(.punchPrimary)
+            } else {
+            Button {
+                Task { await create() }
+            } label: {
+                if busy { ProgressView().tint(.white) } else { Label("Create wallet with Face ID", systemImage: "faceid") }
+            }
+            .buttonStyle(.punchPrimary)
+            .disabled(busy)
+            }
+        }
+        .padding(24)
+        .background(Color.punchBackground.ignoresSafeArea())
+    }
+
+    private func create() async {
+        busy = true
+        defer { busy = false }
+        do {
+            try await model.createWallet()
+            faucet = "Requesting test USDC…"
+            do {
+                try await model.requestFaucet()
+                faucet = "Test USDC is on its way."
+            } catch {
+                faucet = "Faucet unavailable: \(error.localizedDescription)"
+            }
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+}
