@@ -10,9 +10,9 @@ import { API_URL, EXPLORER, GITHUB, STAMPBOOK, deployed } from "./config";
 type Load<T> = { s: "loading" } | { s: "ok"; v: T } | { s: "error"; msg: string } | { s: "off" };
 
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
-const usdc = (v: bigint | string) => Number(formatUnits(BigInt(v), 6)).toLocaleString("en-US", { maximumFractionDigits: 2 });
-const errText = (e: unknown) => (e as { shortMessage?: string }).shortMessage ?? (e as Error).message ?? String(e);
+export const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+export const usdc = (v: bigint | string) => Number(formatUnits(BigInt(v), 6)).toLocaleString("en-US", { maximumFractionDigits: 2 });
+export const errText = (e: unknown) => (e as { shortMessage?: string }).shortMessage ?? (e as Error).message ?? String(e);
 
 function useLoad<T>(fn: () => Promise<T>, enabled = true, deps: unknown[] = []): [Load<T>, () => void] {
   const [st, set] = useState<Load<T>>(enabled ? { s: "loading" } : { s: "off" });
@@ -47,11 +47,11 @@ function Reveal({ children, delay = 0, className = "" }: { children: ReactNode; 
   return <div ref={ref} className={`mk-reveal ${seen ? "in" : ""} ${className}`} style={{ transitionDelay: `${delay}ms` }}>{children}</div>;
 }
 
-const Github = ({ size = 16 }: { size?: number }) => (
+export const Github = ({ size = 16 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden className="lucide"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z" /></svg>
 );
 
-const Mark = () => <span className="brand-mark" aria-hidden><Coffee size={15} strokeWidth={2.4} /></span>;
+export const Mark = () => <span className="brand-mark" aria-hidden><Coffee size={15} strokeWidth={2.4} /></span>;
 
 /** Phone frame with an app screenshot; falls back to a drawn placeholder until public/screens/*.png exists. */
 function Phone({ src, label, className = "" }: { src: string; label: string; className?: string }) {
@@ -106,6 +106,7 @@ export default function App() {
             <button onClick={() => scrollTo("avalanche")}>Why Avalanche</button>
             <button onClick={() => scrollTo("network")}>Live network</button>
             <button onClick={() => scrollTo("shops")}>Shops</button>
+            <button onClick={() => scrollTo("try")}>Try it</button>
           </nav>
           <a className="btn ghost mk-pill" href={GITHUB} target="_blank" rel="noreferrer"><Github size={15} />GitHub</a>
         </div>
@@ -119,8 +120,8 @@ export default function App() {
           <h1>One punch card for every coffee shop.</h1>
           <p className="mk-lede">Scan the shop's QR and pay in USDC. The same transaction pays the shop and stamps a punch on your card. Collect enough and the coffee is on the house. Your wallet is Face ID: no seed phrase, no gas.</p>
           <div className="mk-cta">
-            <button className="primary mk-pill lg" onClick={() => scrollTo("network")}>See the live network <ArrowRight size={16} /></button>
-            <button className="ghost mk-pill lg" onClick={() => scrollTo("how")}>How it works <ArrowDown size={16} /></button>
+            <a className="btn primary mk-pill lg" href="/try">Try it in your browser <ArrowRight size={16} /></a>
+            <button className="ghost mk-pill lg" onClick={() => scrollTo("network")}>See the live network <ArrowDown size={16} /></button>
           </div>
           <ul className="mk-works">
             <li className="k">Built on</li>
@@ -175,6 +176,25 @@ export default function App() {
               </div>
             </Step>
           </ol>
+        </div>
+      </section>
+
+      {/* ---------------- try it */}
+      <section className="mk-section tight" id="try">
+        <div className="mk-wrap">
+          <Reveal>
+            <div className="mk-dark insight try-band">
+              <div>
+                <span className="insight-tag"><Zap size={14} />Live demo</span>
+                <h2>Try it in your browser, on the real contracts.</h2>
+                <p>Create a browser wallet, get 5 test USDC from the faucet, open a shop or pick one, pay twice and redeem a free item. Every step is a real Fuji transaction; the relayer pays the gas. About two minutes.</p>
+                <div className="mk-cta" style={{ justifyContent: "flex-start", marginTop: 24 }}><a className="btn primary mk-pill lg" href="/try">Start the demo <ArrowRight size={16} /></a></div>
+              </div>
+              <ol className="try-band-steps">
+                {["Create a browser wallet", "Pick or open a shop", "Pay 1.50 USDC, get a punch", "Redeem the full card"].map((t, i) => <li key={t}><span className="mk-n">{i + 1}</span>{t}</li>)}
+              </ol>
+            </div>
+          </Reveal>
         </div>
       </section>
 
@@ -366,7 +386,7 @@ function ShopList({ shops }: { shops: Load<Shop[]> }) {
   );
 }
 
-const Empty = ({ title, children }: { title: string; children?: ReactNode }) => (
+export const Empty = ({ title, children }: { title: string; children?: ReactNode }) => (
   <div className="empty">
     <div className="empty-title">{title}</div>
     {children}

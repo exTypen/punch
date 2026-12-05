@@ -60,9 +60,10 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(subtitle.waitForExistence(timeout: 10))
         let shopId = try XCTUnwrap(subtitle.label.split(separator: "#").last?.prefix { $0.isNumber })
         shot("05-shop-dashboard")
-        type(app.textFields["fixedAmount"], "2.5")
-        app.staticTexts["Customers scan this at the counter to pay and get a punch."].tap()
-        shot("06-shop-qr-fixed-amount")
+        type(app.textFields["chargeAmount"], "2.5")
+        app.buttons["Show QR"].tap()
+        sleep(1)
+        shot("06-shop-qr")
 
         // 4. Customer pays through the QR link (deep link; the simulator has no camera)
         app.navigationBars.buttons["Customer mode"].tap()
@@ -99,20 +100,34 @@ final class ScreenshotTests: XCTestCase {
         sleep(4)
         shot("12-map")
         app.tabBars.buttons["Scan"].tap()
-        sleep(1)
+        type(app.textFields["payCode"], "punch://pay?shop=\(shopId)")
+        app.buttons["Pay"].tap()
+        XCTAssertTrue(app.staticTexts["Ask the shop to enter the amount."].waitForExistence(timeout: 5))
         shot("13-scan")
+        app.terminate()
+        historyScreens()
+    }
+
+    /// Profile history and the shop's redemption queue. Reuses the wallet left by testLiveFlow.
+    func testHistoryScreens() { historyScreens() }
+
+    private func historyScreens() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        if let api = env["API_URL"] { app.launchArguments += ["-apiBaseURL", api] }
+        app.launch()
+        if !app.tabBars.firstMatch.waitForExistence(timeout: 5) { app.navigationBars.buttons["Customer mode"].tap() }
         app.tabBars.buttons["Profile"].tap()
         sleep(8)
-        app.collectionViews.firstMatch.swipeDown()
-        sleep(3)
         shot("14-profile-history")
 
-        // 7. Shop sees the redemption to hand over
+        // Shop sees the redemption to hand over
         app.navigationBars.buttons["Shop mode"].tap()
         XCTAssertTrue(app.navigationBars["Dashboard"].waitForExistence(timeout: 10))
         let handOver = app.buttons["Handed over"]
-        for _ in 0..<6 where !handOver.exists { sleep(10) }
-        handOver.firstMatch.swipeUp()  // bring it into view if needed
+        // The dashboard reads logs from Routescan, which can lag the chain by a minute or more.
+        for _ in 0..<9 where !handOver.exists { sleep(10) }
+        if handOver.exists { app.swipeUp() }
         shot("15-shop-redemption")
     }
 }

@@ -126,13 +126,18 @@ final class LogParsingTests: XCTestCase {
 }
 
 final class ParsingTests: XCTestCase {
-    func testPayURL() {
-        let p = PayRequest.parse(URL(string: "punch://pay?shop=12&amount=4500000")!)
-        XCTAssertEqual(p?.shopId, 12)
-        XCTAssertEqual(p?.amount, 4_500_000)
-        XCTAssertNil(PayRequest.parse(URL(string: "punch://pay?amount=1")!)?.shopId)
-        XCTAssertNil(PayRequest.parse(URL(string: "https://evil.example/pay?shop=1")!)?.shopId)
-        XCTAssertEqual(PayRequest.url(shopId: 3, amount: nil), "punch://pay?shop=3")
+    func testPayURL() throws {
+        let p = try PayRequest.parse("punch://pay?shop=12&amount=4500000")
+        XCTAssertEqual(p.shopId, 12)
+        XCTAssertEqual(p.amount, 4_500_000)
+        XCTAssertEqual(try PayRequest.parse("  punch://pay?amount=1&shop=3 \n").shopId, 3)
+        // The shop always sets the amount: a code without one is rejected.
+        XCTAssertThrowsError(try PayRequest.parse("punch://pay?shop=1")) { XCTAssertEqual($0.localizedDescription, "Ask the shop to enter the amount.") }
+        XCTAssertThrowsError(try PayRequest.parse("punch://pay?shop=1&amount=0"))
+        XCTAssertThrowsError(try PayRequest.parse("punch://pay?amount=1")) { XCTAssertEqual($0.localizedDescription, "That's not a Punch payment code.") }
+        XCTAssertThrowsError(try PayRequest.parse("https://evil.example/pay?shop=1&amount=1"))
+        XCTAssertThrowsError(try PayRequest.parse("12"))
+        XCTAssertEqual(PayRequest.url(shopId: 3, amount: 2_500_000), "punch://pay?shop=3&amount=2500000")
     }
 
     func testUSDCParseAndFormat() {

@@ -144,6 +144,7 @@ struct ShopDetailView: View {
     @Environment(AppModel.self) private var model
     var shop: Shop
     @State private var redeeming = false
+    @AppStorage("tab") private var tab: Tab = .cards
 
     var body: some View {
         let stamps = model.stamps(at: shop.id.value)
@@ -179,12 +180,8 @@ struct ShopDetailView: View {
                 }
                 .punchCard()
 
-                Button {
-                    model.pendingPayment = PayRequest(shop: shop, amount: nil)
-                } label: {
-                    Label("Pay here", systemImage: "creditcard.fill")
-                }
-                .buttonStyle(.punchPrimary)
+                Button { tab = .scan } label: { Label("Scan the counter QR to pay", systemImage: "qrcode.viewfinder") }
+                    .buttonStyle(.punchPrimary)
 
                 Text("Your activity here").font(.headline).foregroundStyle(Color.punchInk).padding(.top, 8)
                 if activity.isEmpty {
@@ -209,7 +206,6 @@ struct ShopDetailView: View {
 
 struct ScanView: View {
     @Environment(AppModel.self) private var model
-    @State private var manual = false
     @State private var invalid: String?
     @State private var code = ""
     private let hasCamera = AVCaptureDevice.default(for: .video) != nil
@@ -240,7 +236,8 @@ struct ScanView: View {
                     .foregroundStyle(Color.punchMuted)
                 if let invalid { Text(invalid).font(.footnote).foregroundStyle(.red) }
 
-                // Fallback when there is no camera (simulator) or the code was shared as a link.
+                // Fallback when there is no camera (simulator) or the code was shared as a link:
+                // only a full punch://pay link with the shop's amount is accepted.
                 HStack(spacing: 8) {
                     TextField("punch://pay?shop=…", text: $code)
                         .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
@@ -255,59 +252,22 @@ struct ScanView: View {
                     }
                     .labelStyle(.iconOnly)
                     .buttonBorderShape(.roundedRectangle(radius: 12))
-                    Button("Open") { handle(code) }
+                    Button("Pay") { handle(code) }
                         .buttonStyle(.bordered)
                         .disabled(code.isEmpty)
                 }
 
-                Button { manual = true } label: { Label("Choose shop and amount", systemImage: "keyboard") }
-                    .buttonStyle(.punchPrimary)
                 Spacer(minLength: 0)
             }
             .padding()
             .background(Color.punchBackground)
             .navigationTitle("Scan to pay")
-            .sheet(isPresented: $manual) { ManualPayPicker() }
         }
     }
 
     private func handle(_ code: String) {
         guard model.pendingPayment == nil else { return }
-        guard let url = URL(string: code.trimmingCharacters(in: .whitespacesAndNewlines)), PayRequest.parse(url) != nil else {
-            invalid = "That's not a Punch payment code."
-            return
-        }
-        invalid = nil
-        Task { await model.openPayment(url) }
-    }
-}
-
-struct ManualPayPicker: View {
-    @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            List(model.shops) { shop in
-                Button {
-                    dismiss()
-                    model.pendingPayment = PayRequest(shop: shop, amount: nil)
-                } label: {
-                    HStack(spacing: 12) {
-                        ShopLogo(url: shop.logoUrl, size: 40)
-                        VStack(alignment: .leading) {
-                            Text(shop.name).foregroundStyle(Color.punchInk)
-                            Text("\(model.stamps(at: shop.id.value))/\(shop.requiredStamps.int) punches")
-                                .font(.caption).foregroundStyle(Color.punchMuted)
-                        }
-                    }
-                }
-            }
-            .overlay { if model.shops.isEmpty { ContentUnavailableView("No shops yet", systemImage: "cup.and.saucer") } }
-            .navigationTitle("Pay a shop")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
-        }
+        Task { invalid = await model.openPayment(code) }
     }
 }
 

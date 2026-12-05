@@ -1,25 +1,27 @@
 import Foundation
 import Observation
 
-/// A pending payment, from a scanned QR / deep link or the "Pay here" button.
+/// A pending payment from a scanned counter QR or a `punch://pay` link.
+/// The shop sets the amount; the customer only confirms it.
 struct PayRequest: Identifiable, Hashable {
     var shop: Shop
-    var amount: UInt64?   // fixed amount in USDC base units, nil = customer enters it
+    var amount: UInt64    // USDC base units (6 decimals)
     var id: UInt64 { shop.id.value }
 
-    /// Parses `punch://pay?shop=<id>&amount=<usdc base units>`.
-    static func parse(_ url: URL) -> (shopId: UInt64, amount: UInt64?)? {
-        guard url.scheme == "punch", url.host() == "pay",
+    /// Parses `punch://pay?shop=<id>&amount=<usdc base units>`; both fields are required.
+    static func parse(_ text: String) throws -> (shopId: UInt64, amount: UInt64) {
+        guard let url = URL(string: text.trimmingCharacters(in: .whitespacesAndNewlines)),
+              url.scheme == "punch", url.host() == "pay",
               let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
               let shop = items.first(where: { $0.name == "shop" })?.value.flatMap(UInt64.init)
-        else { return nil }
-        let amount = items.first(where: { $0.name == "amount" })?.value.flatMap(UInt64.init)
-        return (shop, amount.flatMap { $0 > 0 ? $0 : nil })
+        else { throw APIError(message: "That's not a Punch payment code.") }
+        guard let amount = items.first(where: { $0.name == "amount" })?.value.flatMap(UInt64.init), amount > 0 else {
+            throw APIError(message: "Ask the shop to enter the amount.")
+        }
+        return (shop, amount)
     }
 
-    static func url(shopId: UInt64, amount: UInt64?) -> String {
-        "punch://pay?shop=\(shopId)" + (amount.map { "&amount=\($0)" } ?? "")
-    }
+    static func url(shopId: UInt64, amount: UInt64) -> String { "punch://pay?shop=\(shopId)&amount=\(amount)" }
 }
 
 @MainActor @Observable
@@ -29,6 +31,8 @@ final class AppModel {
     var account: AccountInfo?
     var shops: [Shop] = []
     var loadError: String?
+    /// Shown as an alert when a scanned code or `punch://` link cannot be paid.
+    var payError: String?
     var pendingPayment: PayRequest?
 
     var hasWallet: Bool { passkey != nil && address != nil }
@@ -76,14 +80,17 @@ final class AppModel {
         }
     }
 
-    func openPayment(_ url: URL) async {
-        guard let (id, amount) = PayRequest.parse(url) else { return }
+    /// Opens the confirmation sheet for a scanned code or deep link. Returns an error message, if any.
+    @discardableResult
+    func openPayment(_ code: String) async -> String? {
         do {
+            let (id, amount) = try PayRequest.parse(code)
             let cached = shop(id)
             let shop = if let cached { cached } else { try await API.shop(id) }
             pendingPayment = PayRequest(shop: shop, amount: amount)
+            return nil
         } catch {
-            loadError = "Shop #\(id) not found: \(error.localizedDescription)"
+            return error.localizedDescription
         }
     }
 

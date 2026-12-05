@@ -9,20 +9,18 @@ struct PaySheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     var request: PayRequest
-    @State private var amountText = ""
     @State private var startStamps = 0
     @State private var state = TxState.idle
-    @FocusState private var focused: Bool
 
-    private var amount: UInt64? { request.amount ?? USDC.parse(amountText) }
-    private var earnsPunch: Bool { (amount ?? 0) >= request.shop.minPurchase.value }
-    private var insufficient: Bool { (amount ?? 0) > model.usdcBalance }
+    private var amount: UInt64 { request.amount }
+    private var earnsPunch: Bool { amount >= request.shop.minPurchase.value }
+    private var insufficient: Bool { model.account != nil && amount > model.usdcBalance }
 
     var body: some View {
         NavigationStack {
             Group {
                 if case .done(let tx) = state {
-                    PaySuccessView(shop: request.shop, amount: amount ?? 0, stamped: earnsPunch,
+                    PaySuccessView(shop: request.shop, amount: amount, stamped: earnsPunch,
                                    stamps: max(model.stamps(at: request.shop.id.value), startStamps + (earnsPunch ? 1 : 0)), txHash: tx) { dismiss() }
                 } else {
                     confirm
@@ -33,10 +31,7 @@ struct PaySheet: View {
                 if state != .sending, !isDone {
                     ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 }
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("Done") { focused = false }
-                }
+
             }
         }
         .interactiveDismissDisabled(state == .sending)
@@ -55,19 +50,9 @@ struct PaySheet: View {
             }
             .padding(.top, 8)
 
-            if let fixed = request.amount {
-                Text(USDC.format(fixed))
-                    .font(.system(size: 56, weight: .bold, design: .rounded).monospacedDigit())
-                    .foregroundStyle(Color.punchInk)
-            } else {
-                TextField("0.00", text: $amountText)
-                    .keyboardType(.decimalPad)
-                    .font(.system(size: 56, weight: .bold, design: .rounded).monospacedDigit())
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(Color.punchInk)
-                    .focused($focused)
-                    .onAppear { focused = true }
-            }
+            Text(USDC.format(amount))
+                .font(.system(size: 56, weight: .bold, design: .rounded).monospacedDigit())
+                .foregroundStyle(Color.punchInk)
             Text("USDC").font(.headline).foregroundStyle(Color.punchMuted).padding(.top, -16)
 
             HStack(spacing: 8) {
@@ -100,14 +85,12 @@ struct PaySheet: View {
                 if state == .sending { ProgressView().tint(.white) } else { Label("Pay with Face ID", systemImage: "faceid") }
             }
             .buttonStyle(.punchPrimary)
-            .disabled(amount == nil || amount == 0 || insufficient || state == .sending)
+            .disabled(insufficient || state == .sending)
         }
         .padding(24)
     }
 
     private func pay() async {
-        guard let amount else { return }
-        focused = false
         state = .sending
         do {
             state = .done(try await model.pay(shop: request.shop, amount: amount))

@@ -46,7 +46,7 @@ struct RegisterShopView: View {
         Form {
             Section("Shop") {
                 TextField("Name", text: $name)
-                TextField("Description", text: $description, axis: .vertical).lineLimit(2...4)
+                TextField("Description", text: $description)
                 TextField("Logo URL (https://…)", text: $logoUrl)
                     .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                 if let url = URL(string: logoUrl), url.scheme == "https" {
@@ -135,11 +135,13 @@ struct ShopDashboardView: View {
     @State private var scannedTo: UInt64?
     @State private var loadError: String?
     @State private var amountText = ""
+    @State private var qrAmount: UInt64?   // set by "Show QR"; no QR without an amount
+    @FocusState private var amountFocused: Bool
     @AppStorage("handedOver") private var handedOver = ""
     @State private var editing = false
 
     private var today: [Activity] { events.filter { $0.date.map { $0 > .now.addingTimeInterval(-86_400) } ?? true } }
-    private var qrText: String { PayRequest.url(shopId: shop.id.value, amount: USDC.parse(amountText)) }
+    private var typedAmount: UInt64? { USDC.parse(amountText).flatMap { $0 > 0 ? $0 : nil } }
     private var handed: Set<String> { Set(handedOver.split(separator: ",").map(String.init)) }
     private var pending: [Activity] { events.filter { $0.isRedeem && !handed.contains($0.id) } }
 
@@ -165,7 +167,7 @@ struct ShopDashboardView: View {
                         }
                         Spacer()
                     }
-                    if let img = qrImage(qrText) {
+                    if let charge = qrAmount, let img = qrImage(PayRequest.url(shopId: shop.id.value, amount: charge)) {
                         Image(uiImage: img)
                             .interpolation(.none)
                             .resizable()
@@ -173,18 +175,34 @@ struct ShopDashboardView: View {
                             .frame(maxWidth: 240)
                             .padding(12)
                             .background(.white, in: .rect(cornerRadius: 16))
-                            .accessibilityLabel("Payment QR code")
+                            .accessibilityLabel("Payment QR code for \(USDC.format(charge)) USDC")
+                        Text("\(USDC.format(charge)) USDC")
+                            .font(.system(size: 40, weight: .bold, design: .rounded).monospacedDigit())
+                            .foregroundStyle(Color.punchInk)
+                        if charge < shop.minPurchase.value {
+                            Text("Below the \(USDC.format(shop.minPurchase.value)) USDC minimum: no punch for this one.")
+                                .font(.footnote).foregroundStyle(Color.punchMuted).multilineTextAlignment(.center)
+                        }
+                        Button("New amount") { qrAmount = nil; amountText = ""; amountFocused = true }
+                            .buttonStyle(.bordered)
+                            .frame(minHeight: 44)
+                    } else {
+                        HStack {
+                            Text("Amount").foregroundStyle(Color.punchInk)
+                            Spacer()
+                            TextField("0.00", text: $amountText)
+                                .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                                .font(.title2.weight(.semibold).monospacedDigit())
+                                .focused($amountFocused)
+                                .accessibilityIdentifier("chargeAmount")
+                            Text("USDC").foregroundStyle(Color.punchMuted)
+                        }
+                        .frame(minHeight: 44)
+                        Button { amountFocused = false; qrAmount = typedAmount } label: { Label("Show QR", systemImage: "qrcode") }
+                            .buttonStyle(.punchPrimary)
+                            .disabled(typedAmount == nil)
                     }
-                    HStack {
-                        Text("Fixed amount").foregroundStyle(Color.punchInk)
-                        Spacer()
-                        TextField("Any", text: $amountText).keyboardType(.decimalPad).accessibilityIdentifier("fixedAmount").multilineTextAlignment(.trailing).frame(width: 90)
-                        Text("USDC").foregroundStyle(Color.punchMuted)
-                    }
-                    if let amount = USDC.parse(amountText), amount > 0 {
-                        Text("QR asks for \(USDC.format(amount)) USDC").font(.subheadline.weight(.semibold)).foregroundStyle(Color.punchAccent)
-                    }
-                    Text("Customers scan this at the counter to pay and get a punch.")
+                    Text(qrAmount == nil ? "Enter the order total, then show the QR to the customer." : "The customer scans this to pay and get a punch.")
                         .font(.footnote).foregroundStyle(Color.punchMuted)
                 }
                 .punchCard()
@@ -223,7 +241,7 @@ struct ShopDashboardView: View {
                     Text("Recent activity").font(.headline).foregroundStyle(Color.punchInk).padding(.bottom, 6)
                     if let loadError { ErrorBanner(text: loadError) }
                     if events.isEmpty { Text("No payments yet.").font(.subheadline).foregroundStyle(Color.punchMuted) }
-                    ForEach(events.prefix(20)) { ActivityRow(activity: $0, shopName: "from " + shortAddress($0.customer ?? "a customer")) }
+                    ForEach(events.prefix(20)) { ActivityRow(activity: $0, customerView: true) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .punchCard()

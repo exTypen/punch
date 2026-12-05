@@ -120,6 +120,8 @@ struct StampCardView: View {
 struct ActivityRow: View {
     var activity: Activity
     var shopName: String?
+    /// Shop-side row: names the customer instead of the shop.
+    var customerView = false
 
     var body: some View {
         Link(destination: Explorer.tx(activity.txHash)) {
@@ -129,8 +131,8 @@ struct ActivityRow: View {
                     .frame(width: 36, height: 36)
                     .background(Color.punchCrema, in: .circle)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Color.punchInk)
-                    Text(subtitle).font(.caption).foregroundStyle(Color.punchMuted)
+                    Text(title).multilineTextAlignment(.leading).font(.subheadline.weight(.semibold)).foregroundStyle(Color.punchInk)
+                    Text(subtitle).multilineTextAlignment(.leading).font(.caption).foregroundStyle(Color.punchMuted)
                 }
                 Spacer()
                 if let amount = activity.amount, !activity.isRedeem {
@@ -143,6 +145,10 @@ struct ActivityRow: View {
     }
 
     private var title: String {
+        if customerView {
+            let who = shortAddress(activity.customer ?? "a customer")
+            return activity.isRedeem ? "Redeemed by \(who)" : "Paid by \(who)"
+        }
         let name = shopName ?? "Shop #\(activity.shopId.value)"
         if activity.isRedeem { return "Redeemed at \(name)" }
         return "Paid \(name)"

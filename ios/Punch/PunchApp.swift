@@ -9,7 +9,7 @@ struct PunchApp: App {
             RootView()
                 .environment(model)
                 .tint(.punchAccent)
-                .onOpenURL { url in Task { await model.openPayment(url) } }
+                .onOpenURL { url in Task { model.payError = await model.openPayment(url.absoluteString) } }
         }
     }
 }
@@ -39,6 +39,11 @@ struct RootView: View {
             }
         }
         .sheet(item: $model.pendingPayment) { PaySheet(request: $0) }
+        .alert("Can't pay", isPresented: Binding(get: { model.payError != nil }, set: { if !$0 { model.payError = nil } })) {
+            Button("OK") {}
+        } message: {
+            Text(model.payError ?? "")
+        }
         .task(id: model.address) { if model.hasWallet { await model.refresh() } }
     }
 }
