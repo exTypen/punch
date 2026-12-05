@@ -17,6 +17,12 @@ struct PunchApp: App {
 enum AppTab: String { case cards, map, scan, profile }
 
 struct RootView: View {
+    @available(iOS 18.0, *)
+    private var scanRole: TabRole {
+        if #available(iOS 27.0, *) { return .prominent }
+        return .search
+    }
+
     @Environment(AppModel.self) private var model
     @AppStorage("tab") private var tab: AppTab = .cards
     @AppStorage("shopMode") private var shopMode = false
@@ -31,12 +37,12 @@ struct RootView: View {
                 ShopModeView()
             } else {
                 if #available(iOS 18.0, *) {
-                    // iOS 26 shows the .search role as its own button at the trailing edge of the tab bar.
+                    // Scan sits apart at the trailing edge of the tab bar: .search role on iOS 26, .prominent on iOS 27.
                     TabView(selection: $tab) {
                         Tab("Cards", systemImage: "square.stack.fill", value: AppTab.cards) { CardsView() }
                         Tab("Map", systemImage: "map.fill", value: AppTab.map) { ShopMapView() }
                         Tab("Profile", systemImage: "person.crop.circle.fill", value: AppTab.profile) { ProfileView() }
-                        Tab("Scan", systemImage: "qrcode.viewfinder", value: AppTab.scan, role: .search) { ScanView() }
+                        Tab("Scan", systemImage: "qrcode.viewfinder", value: AppTab.scan, role: scanRole) { ScanView() }
                     }
                 } else {
                     TabView(selection: $tab) {
