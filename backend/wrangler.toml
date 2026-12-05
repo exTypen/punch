@@ -1,0 +1,27 @@
+name = "punch-api"
+main = "src/index.ts"
+compatibility_date = "2026-10-30"
+account_id = "385a1c33f9d50035dde92472dc151a5b"
+
+# Secrets (not here): wrangler secret put RELAYER_PRIVATE_KEY / FAUCET_PRIVATE_KEY
+[vars]
+RPC_URL = "https://avalanche-fuji-c-chain-rpc.publicnode.com,https://avalanche-fuji.drpc.org,https://api.avax-test.network/ext/bc/C/rpc"
+USDC_ADDRESS = "0x5425890298aed601595a70AB815c96711a31Bc65"
+STAMPBOOK_ADDRESS = "0xF8250a94a7D585aF770314C6d88eaB772c017e22"
+FACTORY_ADDRESS = "0x61b8a2fF4c720F69B839b8bF6d22E0Cd0abba71c"
+DEPLOY_BLOCK = "62123202" # StampBook deploy block; /accounts never scans logs below it
+CORS_ORIGIN = "*" # comma-separated web app origins, or *
+
+[[d1_databases]]
+binding = "DB"
+database_name = "punch"
+database_id = "c0825c45-8924-49ed-ae75-39e25d28a738"
+migrations_dir = "migrations"
+
+[[durable_objects.bindings]]
+name = "SENDER"
+class_name = "Sender"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Sender"]
